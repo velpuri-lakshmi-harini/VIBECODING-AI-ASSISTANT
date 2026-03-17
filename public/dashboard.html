@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Productivity Assistant Dashboard - Manage tasks, documents, notes with AI">
+  <title>Dashboard — Smart Productivity Assistant</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <p style="color: var(--text-secondary); font-size: 14px;">Loading your workspace...</p>
+  </div>
+
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">⚡</div>
+          <span class="logo-text">Smart Productivity</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-section-title">Main</div>
+          <button class="nav-item active" onclick="showSection('dashboard')" data-section="dashboard">
+            <span class="nav-icon">🏠</span> Dashboard
+          </button>
+          <button class="nav-item" onclick="showSection('tasks')" data-section="tasks">
+            <span class="nav-icon">📋</span> Task Manager
+            <span class="nav-badge" id="taskBadge">0</span>
+          </button>
+          <button class="nav-item" onclick="showSection('documents')" data-section="documents">
+            <span class="nav-icon">📄</span> Documents
+            <span class="nav-badge" id="docBadge">0</span>
+          </button>
+          <button class="nav-item" onclick="showSection('notes')" data-section="notes">
+            <span class="nav-icon">📒</span> Notes
+            <span class="nav-badge" id="noteBadge">0</span>
+          </button>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-section-title">AI Features</div>
+          <button class="nav-item" onclick="showSection('knowledge')" data-section="knowledge">
+            <span class="nav-icon">🧠</span> Knowledge Hub
+          </button>
+          <button class="nav-item" onclick="showSection('chat')" data-section="chat">
+            <span class="nav-icon">💬</span> Chat Assistant
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">U</div>
+          <div class="user-details">
+            <div class="user-name" id="userName">User</div>
+            <div class="user-email" id="userEmail">user@email.com</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()" id="logoutBtn">
+          🚪 Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="main-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+        <div class="header-right">
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" placeholder="Search everything..." id="globalSearch" oninput="handleGlobalSearch(this.value)">
+          </div>
+        </div>
+      </header>
+
+      <div class="content-area">
+
+        <!-- ===== DASHBOARD SECTION ===== -->
+        <div class="section active" id="section-dashboard">
+          <!-- Stats Row -->
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-icon tasks">📋</div>
+              <div>
+                <div class="stat-number" id="statTasks">0</div>
+                <div class="stat-label">Active Tasks</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon docs">📄</div>
+              <div>
+                <div class="stat-number" id="statDocs">0</div>
+                <div class="stat-label">Documents</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon notes">📒</div>
+              <div>
+                <div class="stat-number" id="statNotes">0</div>
+                <div class="stat-label">Notes</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon deadlines">⏰</div>
+              <div>
+                <div class="stat-number" id="statDeadlines">0</div>
+                <div class="stat-label">Deadlines</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dashboard Grid -->
+          <div class="dashboard-grid">
+            <!-- Today's Tasks -->
+            <div class="widget" style="animation-delay: 0.1s">
+              <div class="widget-header">
+                <div class="widget-title"><span class="icon">✅</span> Today's Tasks</div>
+                <span class="widget-badge" id="todayCount">0</span>
+              </div>
+              <ul class="task-list" id="todayTasks">
+                <li class="empty-state">
+                  <div class="empty-icon">📝</div>
+                  <h4>No tasks for today</h4>
+                  <p>Add tasks in the Task Manager</p>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Deadlines -->
+            <div class="widget" style="animation-delay: 0.2s">
+              <div class="widget-header">
+                <div class="widget-title"><span class="icon">⏰</span> Upcoming Deadlines</div>
+              </div>
+              <ul class="task-list" id="deadlinesList">
+                <li class="empty-state">
+                  <div class="empty-icon">🎉</div>
+                  <h4>No upcoming deadlines</h4>
+                  <p>You're all caught up!</p>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Recent Documents -->
+            <div class="widget" style="animation-delay: 0.3s">
+              <div class="widget-header">
+                <div class="widget-title"><span class="icon">📄</span> Recent Documents</div>
+                <button class="btn btn-sm btn-secondary" onclick="showSection('documents')">View All</button>
+              </div>
+              <div id="recentDocs">
+                <div class="empty-state">
+                  <div class="empty-icon">📂</div>
+                  <h4>No documents yet</h4>
+                  <p>Upload your first document to get AI summaries</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Notes -->
+            <div class="widget" style="animation-delay: 0.4s">
+              <div class="widget-header">
+                <div class="widget-title"><span class="icon">📒</span> Recent Notes</div>
+                <button class="btn btn-sm btn-secondary" onclick="showSection('notes')">View All</button>
+              </div>
+              <div id="recentNotes">
+                <div class="empty-state">
+                  <div class="empty-icon">✏️</div>
+                  <h4>No notes yet</h4>
+                  <p>Create your first note</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== TASK MANAGER SECTION ===== -->
+        <div class="section" id="section-tasks">
+          <div class="section-header">
+            <h3>📋 Task Manager</h3>
+            <div style="display: flex; gap: 12px; align-items: center;">
+              <select id="taskFilter" onchange="loadTasks()">
+                <option value="">All Tasks</option>
+                <option value="pending">Pending</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+              <select id="priorityFilter" onchange="loadTasks()">
+                <option value="">All Priorities</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="openTaskModal()">
+                ➕ Add Task
+              </button>
+            </div>
+          </div>
+          <ul class="task-list" id="taskList">
+            <li class="empty-state">
+              <div class="empty-icon">📋</div>
+              <h4>No tasks yet</h4>
+              <p>Create your first task to get started</p>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ===== DOCUMENTS SECTION ===== -->
+        <div class="section" id="section-documents">
+          <div class="section-header">
+            <h3>📄 Documents</h3>
+          </div>
+
+          <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+            <div class="upload-icon">📤</div>
+            <h4>Drop files here or click to upload</h4>
+            <p>Supports TXT, MD, CSV, JSON files (max 10MB). AI will automatically summarize and extract tasks.</p>
+            <input type="file" id="fileInput" hidden accept=".txt,.md,.csv,.json,.doc,.docx,.pdf" onchange="handleFileUpload(this)">
+          </div>
+
+          <div class="doc-grid" id="docGrid">
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <div class="empty-icon">📂</div>
+              <h4>No documents uploaded</h4>
+              <p>Upload a document to get an AI-generated summary</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== NOTES SECTION ===== -->
+        <div class="section" id="section-notes">
+          <div class="section-header">
+            <h3>📒 Notes</h3>
+            <button class="btn btn-primary btn-sm" onclick="openNoteModal()">
+              ➕ New Note
+            </button>
+          </div>
+
+          <div class="note-grid" id="noteGrid">
+            <div class="empty-state" style="grid-column: 1 / -1;">
+              <div class="empty-icon">✏️</div>
+              <h4>No notes yet</h4>
+              <p>Create your first note and get AI summaries automatically</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== KNOWLEDGE HUB SECTION ===== -->
+        <div class="section" id="section-knowledge">
+          <div class="section-header">
+            <h3>🧠 Knowledge Hub</h3>
+          </div>
+
+          <div class="knowledge-search">
+            <input type="text" placeholder="Search your knowledge base..." id="knowledgeSearch" oninput="filterKnowledge(this.value)">
+          </div>
+
+          <div id="knowledgeList">
+            <div class="empty-state">
+              <div class="empty-icon">🧠</div>
+              <h4>Your knowledge hub is empty</h4>
+              <p>Upload documents and create notes to build your knowledge base. AI summaries will appear here.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== CHAT ASSISTANT SECTION ===== -->
+        <div class="section" id="section-chat">
+          <div class="section-header">
+            <h3>💬 AI Chat Assistant</h3>
+          </div>
+
+          <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+              <div class="chat-message assistant">
+                <div class="chat-avatar">🤖</div>
+                <div class="chat-bubble">
+                  Hello! 👋 I'm your AI productivity assistant. I can help you with tasks, documents, notes, and productivity tips. What would you like to do today?
+                </div>
+              </div>
+            </div>
+            <div class="chat-input-area">
+              <input type="text" id="chatInput" placeholder="Ask me anything about your tasks, docs, or notes..." 
+                     onkeypress="if(event.key==='Enter')sendChat()">
+              <button class="chat-send-btn" onclick="sendChat()">➤</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Task Modal -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal">
+      <h3>📋 <span id="taskModalTitle">Add New Task</span></h3>
+      <form onsubmit="handleTaskSubmit(event)">
+        <input type="hidden" id="editTaskId">
+        <div class="form-group">
+          <label>Task Title</label>
+          <input type="text" id="taskTitle" placeholder="What needs to be done?" required>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="taskDescription" placeholder="Add details..." rows="3"></textarea>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label>Due Date</label>
+            <input type="date" id="taskDueDate">
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="taskPriority" style="width: 100%; padding: 14px;">
+              <option value="low">🟢 Low</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="width: auto;">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Note Modal -->
+  <div class="modal-overlay" id="noteModal">
+    <div class="modal">
+      <h3>📒 <span id="noteModalTitle">Create New Note</span></h3>
+      <form onsubmit="handleNoteSubmit(event)">
+        <input type="hidden" id="editNoteId">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" id="noteTitle" placeholder="Note title" required>
+        </div>
+        <div class="form-group">
+          <label>Content</label>
+          <textarea id="noteContent" placeholder="Write your note here... AI will generate a summary automatically." rows="6" required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeNoteModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="width: auto;">Save Note</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
